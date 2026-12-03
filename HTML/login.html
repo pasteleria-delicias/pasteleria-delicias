@@ -19,59 +19,51 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       width: 100%;
-      max-width: 900px;
+      max-width: 850px;
       background: #fff;
-      border-radius: 30px;
+      border-radius: 25px;
       overflow: hidden;
       box-shadow: 0 15px 40px rgba(0,0,0,0.1);
     }
     .left {
-      /* Foto de las galletas con helado de tu captura */
+      /* Foto de galletas con helado */
       background: url('https://images.unsplash.com/photo-1499636136210-6f4ee915583e') center/cover;
-      min-height: 450px;
     }
-    .right { 
-      padding: 50px 45px; 
-      text-align: center; 
-      display: flex; 
-      flex-direction: column; 
-      justify-content: center; 
-    }
-    h2 { color: #7a3e2d; margin-bottom: 10px; font-size: 30px; font-weight: 700; }
-    p { color: #888; margin-bottom: 35px; font-size: 16px; }
+    .right { padding: 50px 40px; text-align: center; display: flex; flex-direction: column; justify-content: center; }
+    h2 { color: #7a3e2d; margin-bottom: 10px; font-size: 28px; font-weight: 700; }
+    p { color: #888; margin-bottom: 30px; font-size: 15px; }
     input {
       width: 100%;
-      padding: 15px;
+      padding: 14px;
       margin: 10px 0;
-      border-radius: 8px;
+      border-radius: 10px;
       border: 1px solid #ddd;
       outline: none;
-      font-size: 15px;
+      font-size: 14px;
       color: #444;
-      background: #fafafa;
     }
     input::placeholder { color: #aaa; }
     .btn {
       width: 100%;
-      padding: 15px;
+      padding: 14px;
       background: #ff7e6b;
       color: white;
       border: none;
-      border-radius: 8px;
-      margin-top: 20px;
+      border-radius: 10px;
+      margin-top: 15px;
       cursor: pointer;
       font-weight: 600;
       font-size: 16px;
       transition: 0.2s;
     }
-    .btn:hover { background: #e86b59; transform: scale(1.02); }
-    .link { margin-top: 30px; font-size: 15px; color: #555; }
-    .link a { color: #ff7e6b; text-decoration: none; font-weight: 700; }
+    .btn:hover { background: #e86b59; }
+    .link { margin-top: 25px; font-size: 14px; color: #555; }
+    .link a { color: #ff7e6b; text-decoration: none; font-weight: 600; }
 
     @media (max-width: 768px) {
-      .container { grid-template-columns: 1fr; max-width: 450px; }
+      .container { grid-template-columns: 1fr; max-width: 400px; }
       .left { display: none; }
-      .right { padding: 40px 30px; }
+      .right { padding: 40px 25px; }
     }
   </style>
 </head>
@@ -96,20 +88,12 @@
     async function iniciarSesion() {
       const correo = document.getElementById("correo").value.trim();
       const password = document.getElementById("password").value.trim();
-      
-      if (!correo || !password) { 
-        alert("❌ Completa todos los campos"); 
-        return; 
-      }
-      
+      if (!correo || !password) { alert("❌ Completa todos los campos"); return; }
       try {
-        // Ruta relativa: funciona perfecto en Render
+        // Usa "/login" para que funcione en Render
         const res = await fetch("/login", {
-          method: "POST", 
-          headers: { "Content-Type": "application/json" }, 
-          body: JSON.stringify({ correo, password })
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ correo, password })
         });
-        
         const data = await res.json();
         
         if (res.ok) {
@@ -121,7 +105,7 @@
           alert("❌ " + (data.error || "Credenciales incorrectas"));
         }
       } catch (error) { 
-        alert("❌ Error de conexión. El servidor puede estar despertando, intenta de nuevo."); 
+        alert("❌ Error de conexión. Intenta de nuevo."); 
       }
     }
   </script>
