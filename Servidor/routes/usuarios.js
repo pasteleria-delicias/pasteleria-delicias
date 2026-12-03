@@ -1,56 +1,124 @@
 const express = require('express');
 const router = express.Router();
-const Usuario = require('../models/Usuario');
 
-// RUTA DE REGISTRO (La dejamos funcionando bien)
+const Usuario = require('../models/Usuario');
+const Role = require('../models/Role');
+
+// ==========================================
+// REGISTRO DE CLIENTES
+// ==========================================
 router.post('/registro', async (req, res) => {
   try {
     const { nombre, correo, password } = req.body;
-    console.log('📩 Datos recibidos:', { nombre, correo });
 
-    const existe = await Usuario.findOne({ correo });
-    if (existe) {
-      console.log('⚠️ Correo ya existe');
-      return res.status(400).json({ error: 'El correo ya está registrado' });
+    if (!nombre || !correo || !password) {
+      return res.status(400).json({
+        error: 'Completa todos los campos'
+      });
     }
 
-    const nuevoUsuario = new Usuario({ nombre, correo, password });
+    const correoNormalizado = correo.trim().toLowerCase();
+
+    const existe = await Usuario.findOne({
+      correo: correoNormalizado
+    });
+
+    if (existe) {
+      return res.status(400).json({
+        error: 'El correo ya está registrado'
+      });
+    }
+
+    // Buscar el rol Cliente
+    let rolCliente = await Role.findOne({
+      nombre: 'Cliente'
+    });
+
+    // Si no existe, crearlo
+    if (!rolCliente) {
+      rolCliente = await Role.create({
+        nombre: 'Cliente',
+        descripcion: 'Usuario cliente de la pastelería'
+      });
+    }
+
+    // Crear usuario con rol Cliente
+    const nuevoUsuario = new Usuario({
+      nombre: nombre.trim(),
+      correo: correoNormalizado,
+      password,
+      rol: rolCliente._id
+    });
+
     await nuevoUsuario.save();
-    console.log('✅ Usuario guardado:', nombre);
-    
-    res.status(201).json({ mensaje: 'Registro exitoso' });
+
+    return res.status(201).json({
+      mensaje: 'Registro exitoso'
+    });
+
   } catch (error) {
-    console.error('❌ ERROR REAL:', error.message);
-    res.status(500).json({ error: 'Error: ' + error.message });
+    console.error('Error en registro:', error.message);
+
+    return res.status(500).json({
+      error: 'No se pudo completar el registro'
+    });
   }
 });
 
-// RUTA DE LOGIN (Modificada para responder JSON)
+// ==========================================
+// INICIO DE SESIÓN
+// ==========================================
 router.post('/login', async (req, res) => {
   try {
     const { correo, password } = req.body;
-    console.log('🔑 Intento de login:', correo);
 
-    const usuario = await Usuario.findOne({ correo });
+    if (!correo || !password) {
+      return res.status(400).json({
+        error: 'Completa todos los campos'
+      });
+    }
+
+    const correoNormalizado = correo.trim().toLowerCase();
+
+    const usuario = await Usuario.findOne({
+      correo: correoNormalizado
+    }).populate('rol');
+
     if (!usuario) {
-      return res.status(401).json({ error: 'Correo o contraseña incorrectos' });
+      return res.status(401).json({
+        error: 'Correo o contraseña incorrectos'
+      });
     }
 
-    const passwordCorrecto = await usuario.compararPassword(password);
+    const passwordCorrecto =
+      await usuario.compararPassword(password);
+
     if (!passwordCorrecto) {
-      return res.status(401).json({ error: 'Correo o contraseña incorrectos' });
+      return res.status(401).json({
+        error: 'Correo o contraseña incorrectos'
+      });
     }
 
-    // Aquí enviamos los datos que tu HTML necesita (mensaje, nombre y rol)
-    res.status(200).json({ 
-      mensaje: '✅ Bienvenido ' + usuario.nombre,
+    if (!usuario.rol) {
+      return res.status(403).json({
+        error: 'La cuenta no tiene un rol asignado'
+      });
+    }
+
+    // Devolver el rol real guardado en MongoDB
+    return res.status(200).json({
+      mensaje: 'Bienvenido ' + usuario.nombre,
       nombre: usuario.nombre,
       correo: usuario.correo,
-      rol: "Administrador" // Le ponemos Administrador por defecto para que te deje pasar
+      rol: usuario.rol.nombre
     });
+
   } catch (error) {
-    console.error('❌ ERROR:', error.message);
-    res.status(500).json({ error: 'Error interno del servidor' });
+    console.error('Error en login:', error.message);
+
+    return res.status(500).json({
+      error: 'Error interno del servidor'
+    });
   }
 });
 

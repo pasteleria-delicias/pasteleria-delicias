@@ -4,9 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Login - Pastelería</title>
+
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
     body {
       background: linear-gradient(135deg, #ffe6d9, #ffd6cc);
       height: 100vh;
@@ -14,6 +22,7 @@
       align-items: center;
       justify-content: center;
     }
+
     .container {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -23,10 +32,12 @@
       overflow: hidden;
       box-shadow: 0 15px 40px rgba(0,0,0,0.2);
     }
+
     .left {
       background: url('https://images.unsplash.com/photo-1559622214-f8a9850965bb') center/cover;
       position: relative;
     }
+
     .left::after {
       content: "";
       position: absolute;
@@ -34,9 +45,27 @@
       height: 100%;
       background: rgba(255, 150, 150, 0.3);
     }
-    .right { padding: 40px; text-align: center; display: flex; flex-direction: column; justify-content: center; }
-    h2 { color: #7a3e2d; margin-bottom: 10px; font-size: 2rem; }
-    p { color: #777; margin-bottom: 20px; font-size: 1.1rem; }
+
+    .right {
+      padding: 40px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    h2 {
+      color: #7a3e2d;
+      margin-bottom: 10px;
+      font-size: 2rem;
+    }
+
+    p {
+      color: #777;
+      margin-bottom: 20px;
+      font-size: 1.1rem;
+    }
+
     input {
       width: 100%;
       padding: 15px;
@@ -46,6 +75,7 @@
       outline: none;
       font-size: 1rem;
     }
+
     .btn {
       width: 100%;
       padding: 15px;
@@ -58,57 +88,134 @@
       font-weight: bold;
       font-size: 1.1rem;
     }
-    .link { margin-top: 20px; font-size: 15px; }
-    .link a { color: #ff6f61; text-decoration: none; font-weight: bold; }
+
+    .link {
+      margin-top: 20px;
+      font-size: 15px;
+    }
+
+    .link a {
+      color: #ff6f61;
+      text-decoration: none;
+      font-weight: bold;
+    }
 
     @media (max-width: 768px) {
-      .container { grid-template-columns: 1fr; width: 90%; margin: 20px auto; border-radius: 20px; }
-      .left { display: none; }
-      body { height: auto; padding: 20px; align-items: flex-start; }
-      .right { padding: 30px 20px; }
+      .container {
+        grid-template-columns: 1fr;
+        width: 90%;
+        margin: 20px auto;
+        border-radius: 20px;
+      }
+
+      .left {
+        display: none;
+      }
+
+      body {
+        height: auto;
+        padding: 20px;
+        align-items: flex-start;
+      }
+
+      .right {
+        padding: 30px 20px;
+      }
     }
   </style>
 </head>
+
 <body>
+
 <div class="container">
+
   <div class="left"></div>
+
   <div class="right">
+
     <h2>Iniciar Sesión</h2>
     <p>Bienvenido de nuevo 🍰</p>
-    <input type="email" id="correo" placeholder="Correo electrónico">
-    <input type="password" id="password" placeholder="Contraseña">
-    <button class="btn" onclick="iniciarSesion()">Entrar</button>
+
+    <input
+      type="email"
+      id="correo"
+      placeholder="Correo electrónico"
+    >
+
+    <input
+      type="password"
+      id="password"
+      placeholder="Contraseña"
+    >
+
+    <button class="btn" onclick="iniciarSesion()">
+      Entrar
+    </button>
+
     <div class="link">
-      ¿No tienes cuenta? <a href="registro.html">Registrarse</a>
+      ¿No tienes cuenta?
+      <a href="/registro">Registrarse</a>
     </div>
+
   </div>
 </div>
+
 <script>
-  async function iniciarSesion() {
-    const correo = document.getElementById("correo").value.trim();
-    const password = document.getElementById("password").value.trim();
 
-    if (!correo || !password) { alert("❌ Completa todos los campos"); return; }
+async function iniciarSesion() {
 
-    try {
-      const res = await fetch("/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ correo, password })
-      });
+  const correo = document.getElementById("correo").value.trim();
+  const password = document.getElementById("password").value.trim();
 
-      if (res.ok) {
-        const data = await res.json();
-        alert(data.mensaje);
-        localStorage.setItem("usuario", JSON.stringify({ nombre: data.nombre, rol: data.rol, correo: correo }));
-        if (data.rol === "Administrador") { window.location.href = "/admin"; } 
-        else { window.location.href = "/cliente"; }
-      } else {
-        const error = await res.json();
-        alert("❌ " + (error.error || "Credenciales incorrectas"));
-      }
-    } catch (error) { alert("❌ Error de conexión"); }
+  if (!correo || !password) {
+    alert("❌ Completa todos los campos");
+    return;
   }
+
+  try {
+
+    const res = await fetch("/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        correo,
+        password
+      })
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+
+      localStorage.setItem("usuario", JSON.stringify({
+        nombre: data.nombre,
+        rol: data.rol,
+        correo: correo
+      }));
+
+      alert("Bienvenido, " + data.nombre);
+
+      // Administrador y Cliente entran al menú público
+      window.location.href = "/menu-publico";
+
+    } else {
+
+      alert("❌ " + (data.error || data.mensaje || "Credenciales incorrectas"));
+
+    }
+
+  } catch (error) {
+
+    console.error("Error:", error);
+    alert("❌ Error de conexión con el servidor");
+
+  }
+
+}
+
 </script>
+
 </body>
 </html>

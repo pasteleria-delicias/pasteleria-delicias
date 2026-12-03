@@ -16,28 +16,6 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, '../../HTML')));
 
 // ==========================================
-// 🛡️ CANDADO DE SEGURIDAD MAESTRO (AUTENTICACIÓN BÁSICA)
-// ==========================================
-const basicAuth = (req, res, next) => {
-  const authHeader = req.headers.authorization;
-  if (authHeader) {
-    const auth = Buffer.from(authHeader.split(' ')[1], 'base64').toString().split(':');
-    const user = auth[0];
-    const pass = auth[1];
-    
-    // AQUÍ ESTÁN TUS CREDENCIALES SECRETAS
-    if (user === 'mary' && pass === 'pasteleria123') {
-      next();
-    } else {
-      res.status(401).send('⛔ Acceso denegado. Credenciales incorrectas.');
-    }
-  } else {
-    res.set('WWW-Authenticate', 'Basic');
-    res.status(401).send('⛔ Necesitas iniciar sesión para ver esta página.');
-  }
-};
-
-// ==========================================
 // RUTAS DE LA API (Backend)
 // ==========================================
 const usuariosRoutes = require("../routes/usuarios");
@@ -51,7 +29,7 @@ app.use(ventasRoutes);
 const Producto = require("../models/Producto");
 
 // ==========================================
-// PRODUCTOS INICIALES
+// PRODUCTOS INICIALES (Solo se cargan si la BD está vacía)
 // ==========================================
 const productosIniciales = [
   { nombre: "Pastel de Vainilla y Frambuesa", descripcion: "Bizcocho suave de vainilla, relleno de frambuesa y crema de mantequilla.", precio: 16.90, cantidad: 10, imagenUrl: "https://picsum.photos/id/176/300/170" },
@@ -63,7 +41,7 @@ const productosIniciales = [
 ];
 
 // ==========================================
-// CONEXIÓN A MONGODB Y ARRANQUE
+// CONEXIÓN A MONGODB Y ARRANQUE DEL SERVIDOR
 // ==========================================
 mongoose.connect(process.env.MONGO_URI)
   .then(async () => {
@@ -76,11 +54,10 @@ mongoose.connect(process.env.MONGO_URI)
       console.log(`ℹ️ Ya existen ${count} productos. No se duplicaron.`);
     }
     
-    const PORT = process.env.PORT || 10000;
-
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(`🚀 Servidor corriendo en el puerto ${PORT}`);
-});
+    const PORT = process.env.PORT || 3000;
+    app.listen(PORT, () => {
+      console.log(`🚀 Servidor corriendo en http://localhost:${PORT}`);
+    });
   })
   .catch(err => {
     console.error("❌ Error conectando a MongoDB:", err.message);
@@ -91,7 +68,7 @@ app.listen(PORT, "0.0.0.0", () => {
 // RUTAS DE LAS PÁGINAS (Frontend)
 // ==========================================
 app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "../../HTML/index.html"));
+  res.sendFile(path.join(__dirname, "../../HTML/registro.html"));
 });
 
 app.get("/login", (req, res) => {
@@ -100,6 +77,19 @@ app.get("/login", (req, res) => {
 
 app.get("/registro", (req, res) => {
   res.sendFile(path.join(__dirname, "../../HTML/registro.html"));
+});
+
+app.get("/admin", (req, res) => {
+  res.sendFile(path.join(__dirname, "../../HTML/admin-productos.html"));
+});
+
+app.get("/reporte", (req, res) => {
+  res.sendFile(path.join(__dirname, "../../HTML/reporte-productos.html"));
+});
+
+// RUTA NUEVA PARA REPORTE DE VENTAS
+app.get("/reporte-ventas", (req, res) => {
+  res.sendFile(path.join(__dirname, "../../HTML/reporte-ventas.html"));
 });
 
 app.get("/menu-publico", (req, res) => {
@@ -116,23 +106,4 @@ app.get("/pago", (req, res) => {
 
 app.get("/detalle-producto", (req, res) => {
   res.sendFile(path.join(__dirname, "../../HTML/detalle-producto.html"));
-});
-
-app.get("/registro-admin", (req, res) => {
-  res.sendFile(path.join(__dirname, "../../HTML/registro-admin.html"));
-});
-
-// ==========================================
-// 🛡️ RUTAS PROTEGIDAS (Aquí actúa el Candado)
-// ==========================================
-app.get("/admin", basicAuth, (req, res) => {
-  res.sendFile(path.join(__dirname, "../../HTML/admin-productos.html"));
-});
-
-app.get("/reporte", basicAuth, (req, res) => {
-  res.sendFile(path.join(__dirname, "../../HTML/reporte-productos.html"));
-});
-
-app.get("/reporte-ventas", basicAuth, (req, res) => {
-  res.sendFile(path.join(__dirname, "../../HTML/reporte-ventas.html"));
 });
