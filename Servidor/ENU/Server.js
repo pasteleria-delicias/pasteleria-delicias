@@ -76,10 +76,11 @@ mongoose.connect(process.env.MONGO_URI)
       console.log(`ℹ️ Ya existen ${count} productos. No se duplicaron.`);
     }
     
-    const PORT = process.env.PORT || 3000;
-    app.listen(PORT, () => {
-      console.log(`🚀 Servidor corriendo en http://localhost:${PORT}`);
-    });
+    const PORT = process.env.PORT || 10000;
+
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`🚀 Servidor corriendo en el puerto ${PORT}`);
+});
   })
   .catch(err => {
     console.error("❌ Error conectando a MongoDB:", err.message);
