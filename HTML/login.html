@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Iniciar Sesión - Pastelería Delicias</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <title>Login - Pastelería</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
     body {
-      background: #f7e8e1;
+      background: linear-gradient(135deg, #ffe6d9, #ffd6cc);
       min-height: 100vh;
       display: flex;
       align-items: center;
@@ -19,95 +19,96 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       width: 100%;
-      max-width: 850px;
+      max-width: 900px;
       background: #fff;
       border-radius: 25px;
       overflow: hidden;
-      box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.2);
     }
     .left {
-      /* Foto de galletas con helado */
-      background: url('https://images.unsplash.com/photo-1499636136210-6f4ee915583e') center/cover;
+      background: url('https://images.unsplash.com/photo-1559622214-f8a9850965bb') center/cover;
+      position: relative;
     }
-    .right { padding: 50px 40px; text-align: center; display: flex; flex-direction: column; justify-content: center; }
-    h2 { color: #7a3e2d; margin-bottom: 10px; font-size: 28px; font-weight: 700; }
-    p { color: #888; margin-bottom: 30px; font-size: 15px; }
+    .left::after {
+      content: "";
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 150, 150, 0.3);
+    }
+    .right { padding: clamp(20px, 5vw, 40px); text-align: center; display: flex; flex-direction: column; justify-content: center; }
+    h2 { color: #7a3e2d; margin-bottom: 10px; font-size: clamp(1.8rem, 4vw, 2.2rem); }
+    p { color: #777; margin-bottom: 20px; font-size: clamp(1rem, 2vw, 1.1rem); }
     input {
       width: 100%;
-      padding: 14px;
+      padding: clamp(12px, 2vw, 15px);
       margin: 10px 0;
       border-radius: 10px;
       border: 1px solid #ddd;
       outline: none;
-      font-size: 14px;
-      color: #444;
+      font-size: clamp(0.95rem, 2vw, 1rem);
     }
-    input::placeholder { color: #aaa; }
     .btn {
       width: 100%;
-      padding: 14px;
-      background: #ff7e6b;
+      padding: clamp(12px, 2vw, 15px);
+      background: #ff6f61;
       color: white;
       border: none;
       border-radius: 10px;
-      margin-top: 15px;
+      margin-top: 10px;
       cursor: pointer;
-      font-weight: 600;
-      font-size: 16px;
+      font-weight: bold;
+      font-size: clamp(1rem, 2vw, 1.1rem);
       transition: 0.2s;
     }
-    .btn:hover { background: #e86b59; }
-    .link { margin-top: 25px; font-size: 14px; color: #555; }
-    .link a { color: #ff7e6b; text-decoration: none; font-weight: 600; }
+    .btn:hover { background: #e05a4f; }
+    .link { margin-top: 20px; font-size: clamp(0.85rem, 2vw, 15px); }
+    .link a { color: #ff6f61; text-decoration: none; font-weight: bold; }
 
     @media (max-width: 768px) {
-      .container { grid-template-columns: 1fr; max-width: 400px; }
+      .container { grid-template-columns: 1fr; max-width: 450px; }
       .left { display: none; }
       .right { padding: 40px 25px; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="left"></div>
-    <div class="right">
-      <h2>Iniciar Sesión</h2>
-      <p>Bienvenido de nuevo 🍰</p>
-      
-      <input type="email" id="correo" placeholder="Correo electrónico" autocomplete="off">
-      <input type="password" id="password" placeholder="Contraseña" autocomplete="current-password">
-      
-      <button class="btn" onclick="iniciarSesion()">Entrar</button>
-      
-      <div class="link">
-        ¿No tienes cuenta? <a href="registro.html">Registrarse</a>
-      </div>
+<div class="container">
+  <div class="left"></div>
+  <div class="right">
+    <h2>Iniciar Sesión</h2>
+    <p>Bienvenido de nuevo 🍰</p>
+    
+    <!-- AQUÍ AGREGAMOS autocomplete="off" PARA EVITAR QUE EL NAVEGADOR SUGIERA CORREOS -->
+    <input type="email" id="correo" placeholder="Correo electrónico" autocomplete="off">
+    <input type="password" id="password" placeholder="Contraseña" autocomplete="current-password">
+    
+    <button class="btn" onclick="iniciarSesion()">Entrar</button>
+    <div class="link">
+      ¿No tienes cuenta? <a href="registro.html">Registrarse</a>
     </div>
   </div>
-  <script>
-    async function iniciarSesion() {
-      const correo = document.getElementById("correo").value.trim();
-      const password = document.getElementById("password").value.trim();
-      if (!correo || !password) { alert("❌ Completa todos los campos"); return; }
-      try {
-        // Usa "/login" para que funcione en Render
-        const res = await fetch("/login", {
-          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ correo, password })
-        });
+</div>
+<script>
+  async function iniciarSesion() {
+    const correo = document.getElementById("correo").value.trim();
+    const password = document.getElementById("password").value.trim();
+    if (!correo || !password) { alert("❌ Completa todos los campos"); return; }
+    try {
+      const res = await fetch("/login", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ correo, password })
+      });
+      if (res.ok) {
         const data = await res.json();
-        
-        if (res.ok) {
-          alert("✅ " + data.mensaje);
-          localStorage.setItem("usuario", JSON.stringify({ nombre: data.nombre, rol: data.rol, correo: correo }));
-          if (data.rol === "Administrador") window.location.href = "/admin";
-          else window.location.href = "/cliente";
-        } else {
-          alert("❌ " + (data.error || "Credenciales incorrectas"));
-        }
-      } catch (error) { 
-        alert("❌ Error de conexión. Intenta de nuevo."); 
+        alert(data.mensaje);
+        localStorage.setItem("usuario", JSON.stringify({ nombre: data.nombre, rol: data.rol, correo: correo }));
+        if (data.rol === "Administrador") window.location.href = "/admin";
+        else window.location.href = "/cliente";
+      } else {
+        const error = await res.json(); alert("❌ " + (error.error || "Credenciales incorrectas"));
       }
-    }
-  </script>
+    } catch (error) { alert("❌ Error de conexión"); }
+  }
+</script>
 </body>
 </html>
