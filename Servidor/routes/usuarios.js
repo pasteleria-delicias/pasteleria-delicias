@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 
 const Usuario = require('../models/Usuario');
-const Role = require('../models/Roles');
+const Role = require('../models/Role');
 
 // REGISTRO
 router.post('/registro', async (req, res) => {
